@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CEP → Folha Marabá</title>
+<style>
+/* VOICE: rápido, de galpão, leitura a 2 metros
+   IDEA: etiqueta de separação colada no pacote
+   PICTURE: a etiqueta gigante com FOLHA e QUADRA
+   COLOUR/TYPE: amarelo de etiqueta, preto, laranja Shopee no acento
+   LAYOUT: campo de bipagem no topo, etiqueta, histórico */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2ef,#141414);--ink:light-dark(#111,#f1f1f1);--card:light-dark(#fff,#1f1f1f);--line:light-dark(#d9d9d4,#333);--tag:#ffe14d;--acc:#ee4d2d;--mut:light-dark(#666,#9a9a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:16px max(4vw,12px) 40px}
+h1{font-size:20px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1 small{font-size:13px;font-weight:500;color:var(--mut)}
+form{display:flex;gap:8px}
+input{flex:1;font-size:22px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);letter-spacing:.04em}
+input:focus{outline:none;border-color:var(--acc)}
+button{font:inherit;font-size:16px;padding:10px 16px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tag{margin:16px 0;background:var(--tag);color:#111;border-radius:14px;padding:18px 20px;border:3px solid #111;box-shadow:0 6px 0 #111;min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.tag.err{background:#ffd2c7}.tag.wait{opacity:.6}
+.tag .cep{font-size:18px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.big{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0}
+.big div{line-height:1}
+.big b{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.big span{font-size:clamp(64px,16vw,140px);font-weight:900;font-variant-numeric:tabular-nums}
+.big .q span{font-size:clamp(44px,10vw,90px)}
+.big .txt span{font-size:clamp(28px,7vw,52px);font-weight:800}
+.tag .end{font-size:16px;font-weight:600}
+.tag .src{font-size:13px;margin-top:6px;opacity:.75}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row button{min-height:40px;font-size:14px;padding:6px 12px;background:#fff;color:#111;border-color:#111}
+.edit{display:none;gap:8px;flex-wrap:wrap;margin-top:10px}
+.edit.on{display:flex}
+.edit input{font-size:16px;padding:8px 10px;flex:1 1 120px;background:#fff;color:#111}
+h2{font-size:16px;margin:24px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hist{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.hist li{display:grid;grid-template-columns:7.5em 1fr auto;gap:10px;padding:10px 12px;border-top:1px solid var(--line);align-items:center;cursor:pointer}
+.hist li:first-child{border-top:0}
+.hist .c{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist .f{font-weight:800}
+.hist .t{color:var(--mut);font-size:13px;white-space:nowrap}
+.empty{padding:16px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+.cnt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cnt span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.cam{display:flex;gap:8px;margin-top:8px}
+.cam button,.cam label{flex:1}
+.cam label{display:flex;align-items:center;justify-content:center;font-size:16px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:center}
+.cam input{display:none}
+.vid{display:none;position:relative;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:60vh}
+.vid.on{display:block}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.mira{position:absolute;left:8%;right:8%;top:25%;height:50%;border:3px solid var(--tag);border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.vmsg{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:rgba(0,0,0,.65);color:#fff;font-size:14px;text-align:center}
+@media(max-width:520px){.hist li{grid-template-columns:1fr auto}.hist .t{display:none}form button{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CEP → Folha · Marabá <small id="st"></small></h1>
+  <form id="f" autocomplete="off">
+    <input id="in" inputmode="numeric" placeholder="Digite o CEP" autofocus>
+    <button class="pri" type="submit">Buscar</button>
+  </form>
+  <div class="cam">
+    <button type="button" id="bCam">Ler pela câmera</button>
+    <label>Tirar foto<input type="file" id="foto" accept="image/*" capture="environment"></label>
+  </div>
+  <div class="vid" id="vid">
+    <video id="video" playsinline muted></video>
+    <div class="mira"></div>
+    <div class="vmsg" id="vmsg">Encaixe o endereço e o CEP dentro do quadro amarelo</div>
+  </div>
+
+  <div class="tag" id="tag">
+    <div class="cep">Pronto para bipar</div>
+    <div class="end">Toque em "Ler pela câmera" e aponte para o CEP da etiqueta, ou digite o CEP (ex.: 68504-034) e aperte Enter.</div>
+  </div>
+
+  <h2>Últimos bipados <span><button id="copy" type="button">Copiar lista</button> <button id="clr" type="button">Limpar</button></span></h2>
+  <div class="cnt" id="cnt"></div>
+  <ul class="hist" id="hist"></ul>
+  <p class="note">A consulta usa os Correios (via ViaCEP, BrasilAPI e OpenCEP) e precisa de internet na primeira vez. Cada CEP consultado fica guardado neste aparelho e depois funciona sem internet. Se a folha vier errada ou vazia, toque em <b>Corrigir</b>: a sua correção passa a valer sempre para aquele CEP.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cache=ld('cf_cache',{}), fix=ld('cf_fix',{}), hist=ld('cf_hist',[]);
+let atual=null;
+
+const N={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezeseis:16,dezasseis:16,dezessete:17,dezesete:17,dezoito:18,dezenove:19,dezanove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function palavrasNum(t){
+  t=norm(t).trim(); if(/^\d+[a-z]?$/.test(t)) return t.toUpperCase();
+  let tot=0,ok=false;
+  for(const w of t.split(/\s+/)){ if(w==='e'||!w) continue; if(N[w]==null) return null; tot+=N[w]; ok=true; }
+  return ok?String(tot):null;
+}
+function analisar(d){
+  const txt=[d.logradouro,d.complemento].filter(Boolean).join(' ');
+  const n=norm(txt);
+  let folha=null,quadra=null;
+  let m=n.match(/\b(?:folha|fl)\.?\s*(\d+)/); if(m) folha=m[1];
+  m=n.match(/\bquadra\s+(.+?)(?=\s*\(|\s+folha|\s+fl\b|\s*[,\-]|$)/);
+  if(m) quadra=palavrasNum(m[1])||m[1].trim().toUpperCase().slice(0,12);
+  if(!quadra||!/^\d+[A-Z]?$/.test(quadra)){ m=n.match(/\bqd\.?\s*(\d+)/); if(m) quadra=m[1]; }
+  return {folha,quadra};
+}
+// folha/quadra escritas no endereço da própria etiqueta (texto lido pela câmera)
+function lerEtiqueta(txt){ const a=analisar({logradouro:String(txt).replace(/\n/g,' ')}); return a.folha?a:null; }
+
+function extrairCep(raw){
+  const s=String(raw).trim();
+  const so=s.replace(/\D/g,'');
+  if(so.length===8) return so;
+  return cepDoTexto(s);
+}
+function cepDoTexto(s){
+  const t=String(s).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/[Ss]/g,'5').replace(/[Bb]/g,'8');
+  const m=t.match(/(?<!\d)6\s?8[.\s]?5\s?\d\s?\d\s?[-.–\s]?\s?\d\s?\d\s?\d(?!\d)/);
+  return m?m[0].replace(/\D/g,''):null;
+}
+const fmt=c=>c.slice(0,5)+'-'+c.slice(5);
+
+async function tenta(url,map){
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),6000);
+  try{ const r=await fetch(url,{signal:ctl.signal}); if(!r.ok) return null; const j=await r.json(); return map(j); }
+  catch(e){ return null } finally{ clearTimeout(t) }
+}
+async function consultar(cep){
+  if(cache[cep]) return {...cache[cep],fonte:'salvo no aparelho'};
+  const fontes=[
+    ['ViaCEP',`https://viacep.com.br/ws/${cep}/json/`,j=>j.erro?{nao:1}:{logradouro:j.logradouro,complemento:j.complemento,bairro:j.bairro,cidade:j.localidade,uf:j.uf}],
+    ['BrasilAPI',`https://brasilapi.com.br/api/cep/v1/${cep}`,j=>j.cep?{logradouro:j.street,complemento:'',bairro:j.neighborhood,cidade:j.city,uf:j.state}:{nao:1}],
+    ['OpenCEP',`https://opencep.com/v1/${cep}`,j=>j.cep?{logradouro:j.logradouro,complemento:j.complemento,bairro:j.bairro,cidade:j.localidade,uf:j.uf}:{nao:1}]
+  ];
+  let naoAchou=false;
+  for(const [nome,url,map] of fontes){
+    const d=await tenta(url,map);
+    if(d&&d.nao){naoAchou=true;continue}
+    if(d){ cache[cep]=d; sv('cf_cache',cache); return {...d,fonte:nome}; }
+  }
+  return naoAchou?{nao:1}:{offline:1};
+}
+
+function beep(ok){
+  try{ const a=new (window.AudioContext||window.webkitAudioContext)(); const o=a.createOscillator(),g=a.createGain();
+    o.frequency.value=ok?1200:300; g.gain.value=.15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime+(ok?.12:.35)); }catch(e){}
+}
+
+function mostrar(cep,d,etq){
+  const tag=$('tag'); tag.className='tag';
+  if((d.offline||d.nao)&&etq&&!fix[cep]) d={fonte:'etiqueta'};
+  if(d.offline||d.nao){
+    tag.classList.add('err');
+    tag.innerHTML=`<div class="cep">CEP ${fmt(cep)}</div><div class="big txt"><div><span>${d.nao?'CEP não encontrado':'Sem internet'}</span></div></div>
+      <div class="end">${d.nao?'Os Correios não têm esse CEP. Confira o número na etiqueta.':'Não deu para consultar agora. Tente de novo ou cadastre a folha à mão.'}</div>
+      <div class="row"><button type="button" id="bFix">Cadastrar folha</button></div>${formEdit(cep,{})}`;
+    ligarEdit(cep); beep(false); return null;
+  }
+  const a=analisar(d), f=fix[cep]||{};
+  const e=etq||{};
+  const folha=f.folha||e.folha||a.folha, quadra=f.quadra||(e.folha?e.quadra:null)||a.quadra;
+  let fonte=f.folha||f.quadra?'Correção sua':e.folha?'Lido da etiqueta':'Fonte: '+d.fonte;
+  if(!f.folha&&e.folha&&a.folha&&a.folha!==e.folha) fonte+=` · atenção: pelo CEP seria Folha ${a.folha}`;
+  const end=[d.logradouro,d.complemento,d.bairro].filter(Boolean).join(' · ');
+  const fora=d.cidade&&norm(d.cidade)!=='maraba';
+  let big;
+  if(folha) big=`<div><b>Folha</b><span>${esc(folha)}</span></div>${quadra?`<div class="q"><b>Quadra</b><span>${esc(quadra)}</span></div>`:''}`;
+  else big=`<div class="txt"><b>${esc(d.bairro||'Endereço')}</b><span>${esc(d.logradouro||d.bairro||'Sem logradouro')}</span></div>`;
+  tag.innerHTML=`<div class="cep">CEP ${fmt(cep)}${fora?` · <span style="color:#b00">${esc(d.cidade)}/${esc(d.uf)} — fora de Marabá</span>`:''}</div>
+    <div class="big">${big}</div><div class="end">${esc(end)}</div>
+    <div class="src">${esc(fonte)}</div>
+    <div class="row"><button type="button" id="bFix">Corrigir</button></div>${formEdit(cep,{folha,quadra})}`;
+  ligarEdit(cep); beep(true);
+  return {folha,quadra,bairro:d.bairro,log:d.logradouro};
+}
+function formEdit(cep,v){
+  return `<form class="edit" id="ed"><input id="eF" placeholder="Folha (ex.: 27)" value="${esc(v.folha||'')}"><input id="eQ" placeholder="Quadra (ex.: 12)" value="${esc(v.quadra||'')}"><button class="pri" type="submit">Salvar</button></form>`;
+}
+function ligarEdit(cep){
+  $('bFix').onclick=()=>{$('ed').classList.toggle('on');$('eF').focus()};
+  $('ed').onsubmit=e=>{e.preventDefault();
+    const folha=$('eF').value.trim(), quadra=$('eQ').value.trim().toUpperCase();
+    if(folha||quadra) fix[cep]={folha,quadra}; else delete fix[cep];
+    sv('cf_fix',fix); buscar(cep,false);
+  };
+}
+
+async function buscar(raw,addHist=true,etq=null){
+  const cep=extrairCep(raw);
+  const tag=$('tag');
+  if(!cep){ tag.className='tag err'; tag.innerHTML=`<div class="cep">${esc(String(raw).slice(0,40))}</div><div class="big txt"><div><span>Isso não é um CEP</span></div></div><div class="end">Parece código de rastreio. O código de barras do pacote não traz o CEP — digite os 8 números do CEP da etiqueta.</div>`; beep(false); return; }
+  tag.classList.add('wait');
+  const d=await consultar(cep);
+  const r=mostrar(cep,d,etq);
+  if(addHist){
+    hist=hist.filter(h=>h.cep!==cep);
+    hist.unshift({cep,folha:r?.folha||'',quadra:r?.quadra||'',txt:r?(r.folha?'':(r.log||r.bairro||'')):'não encontrado',t:Date.now()});
+    hist=hist.slice(0,200); sv('cf_hist',hist);
+  } else { const h=hist.find(h=>h.cep===cep); if(h&&r){h.folha=r.folha||'';h.quadra=r.quadra||'';sv('cf_hist',hist)} }
+  renderHist();
+}
+
+function renderHist(){
+  $('hist').innerHTML=hist.length?hist.map(h=>`<li data-c="${esc(h.cep)}"><span class="c">${fmt(h.cep)}</span><span class="f">${h.folha?'Folha '+esc(h.folha)+(h.quadra?' · Qd '+esc(h.quadra):''):esc(h.txt)}</span><span class="t">${new Date(h.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></li>`).join(''):'<li class="empty">Nada bipado ainda.</li>';
+  const c={}; hist.forEach(h=>{const k=h.folha?'Fl '+h.folha:'Outros'; c[k]=(c[k]||0)+1});
+  $('cnt').innerHTML=hist.length?Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k)}: ${v}</span>`).join(''):'';
+  $('st').textContent=Object.keys(cache).length+' CEPs salvos';
+}
+
+$('f').onsubmit=e=>{e.preventDefault(); const v=$('in').value; $('in').value=''; if(v.trim()) buscar(v); $('in').focus();};
+$('hist').onclick=e=>{const li=e.target.closest('li[data-c]'); if(li) buscar(li.dataset.c,false)};
+let conf=false;
+$('clr').onclick=()=>{ if(!conf){conf=true;$('clr').textContent='Confirmar?';setTimeout(()=>{conf=false;$('clr').textContent='Limpar'},3000);return}
+  hist=[];sv('cf_hist',hist);renderHist();conf=false;$('clr').textContent='Limpar'; };
+$('copy').onclick=async()=>{
+  const txt=hist.map(h=>fmt(h.cep)+'\t'+(h.folha?'Folha '+h.folha+(h.quadra?' Qd '+h.quadra:''):h.txt)).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copiado!'}catch(e){$('copy').textContent='Não deu'}
+  setTimeout(()=>$('copy').textContent='Copiar lista',1500);
+};
+document.addEventListener('click',e=>{ if(!e.target.closest('input,button,li,form,label,.vid')) $('in').focus() });
+
+/* ---------- Leitura do CEP impresso (OCR com Tesseract.js) ---------- */
+let worker=null, carregando=null;
+function carregarLib(){
+  if(window.Tesseract) return Promise.resolve();
+  return new Promise((ok,erro)=>{const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=ok; s.onerror=()=>erro(new Error('Sem internet para carregar o leitor')); document.head.appendChild(s);});
+}
+async function getWorker(msg){
+  if(worker) return worker;
+  if(!carregando) carregando=(async()=>{
+    msg('Carregando o leitor (só na primeira vez)...');
+    await carregarLib();
+    const w=await Tesseract.createWorker('eng');
+    await w.setParameters({tessedit_pageseg_mode:'6'});
+    worker=w; return w;
+  })();
+  return carregando;
+}
+// bin=true: preto e branco forte; false: só cinza. rot: 0, 90, 180 ou 270 graus
+function preparar(src,sx,sy,sw,sh,alvoW,bin=true,rot=0){
+  const esc=Math.min(3,alvoW/sw); const c=document.createElement('canvas');
+  const w=Math.round(sw*esc), h=Math.round(sh*esc);
+  const deitado=rot===90||rot===270;
+  c.width=deitado?h:w; c.height=deitado?w:h;
+  const g=c.getContext('2d',{willReadFrequently:true});
+  g.translate(c.width/2,c.height/2); g.rotate(rot*Math.PI/180);
+  g.drawImage(src,sx,sy,sw,sh,-w/2,-h/2,w,h); g.setTransform(1,0,0,1,0,0);
+  const im=g.getImageData(0,0,c.width,c.height), d=im.data; let soma=0;
+  for(let i=0;i<d.length;i+=4){const y=.299*d[i]+.587*d[i+1]+.114*d[i+2]; d[i]=d[i+1]=d[i+2]=y; soma+=y}
+  if(bin){ const med=soma/(d.length/4)*.85;
+    for(let i=0;i<d.length;i+=4){const v=d[i]<med?0:255; d[i]=d[i+1]=d[i+2]=v} }
+  g.putImageData(im,0,0); return c;
+}
+
+// Câmera ao vivo
+let stream=null, rodando=false, ultimo={cep:'',t:0}, alt=false;
+const vmsg=t=>$('vmsg').textContent=t;
+async function ligarCam(){
+  if(!window.isSecureContext){ $('vid').classList.add('on'); vmsg('O navegador só libera a câmera ao vivo em site com https. Aberto como arquivo, use "Tirar foto".'); return; }
+  if(!navigator.mediaDevices?.getUserMedia){ vmsg('Este navegador não libera a câmera aqui. Use "Tirar foto".'); $('vid').classList.add('on'); return; }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+  }catch(e){ $('vid').classList.add('on'); vmsg('Câmera bloqueada. Libere a permissão ou use "Tirar foto".'); return; }
+  const v=$('video'); v.srcObject=stream; await v.play().catch(()=>{});
+  $('vid').classList.add('on'); $('bCam').textContent='Parar câmera'; rodando=true;
+  try{ await getWorker(vmsg) }catch(e){ vmsg(e.message); return }
+  vmsg('Encaixe o endereço e o CEP dentro do quadro amarelo'); loop();
+}
+function pararCam(){
+  rodando=false; if(stream) stream.getTracks().forEach(t=>t.stop()); stream=null;
+  $('vid').classList.remove('on'); $('bCam').textContent='Ler pela câmera';
+}
+async function loop(){
+  const v=$('video');
+  while(rodando){
+    if(v.videoWidth){
+      // mesma área do quadro amarelo (considerando object-fit:cover)
+      const box=v.getBoundingClientRect(), vw=v.videoWidth, vh=v.videoHeight;
+      const k=Math.max(box.width/vw,box.height/vh), ox=(vw*k-box.width)/2, oy=(vh*k-box.height)/2;
+      const sx=(box.width*.08+ox)/k, sy=(box.height*.25+oy)/k, sw=box.width*.84/k, sh=box.height*.5/k;
+      try{
+        alt=!alt; const c=preparar(v,sx,sy,sw,sh,1000,alt);
+        const {data}=await worker.recognize(c);
+        const cep=cepDoTexto(data.text);
+        if(cep&&rodando){
+          if(cep!==ultimo.cep||Date.now()-ultimo.t>8000){
+            ultimo={cep,t:Date.now()}; try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+            vmsg('Lido: '+fmt(cep)); await buscar(cep,true,lerEtiqueta(data.text));
+            await new Promise(r=>setTimeout(r,1500));
+            vmsg('Pode passar o próximo pacote');
+          }
+        }
+      }catch(e){}
+    }
+    await new Promise(r=>setTimeout(r,250));
+  }
+}
+$('bCam').onclick=()=>rodando?pararCam():ligarCam();
+
+// Foto (funciona em qualquer celular, inclusive iPhone)
+$('foto').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const tag=$('tag'); tag.className='tag wait';
+  const msg=t=>tag.innerHTML=`<div class="cep">Lendo a foto...</div><div class="end">${esc(t)}</div>`;
+  msg('Procurando o CEP na foto...');
+  try{
+    const w=await getWorker(msg); msg('Procurando o CEP na foto...');
+    const img=await createImageBitmap(f);
+    let cep=null, lido='', etq=null;
+    const larg=Math.max(img.width,img.height)>2400?2400*img.width/Math.max(img.width,img.height):Math.max(1600,img.width);
+    // várias tentativas: cinza / preto e branco, foto em pé e deitada
+    const tent=[[false,0,'3'],[true,0,'11'],[false,90,'3'],[false,270,'3'],[false,180,'3'],[true,90,'11'],[true,270,'11']];
+    for(let i=0;i<tent.length&&!cep;i++){
+      const [bin,rot,psm]=tent[i];
+      msg(`Procurando o CEP na foto... (tentativa ${i+1} de ${tent.length})`);
+      await w.setParameters({tessedit_pageseg_mode:psm});
+      const {data}=await w.recognize(preparar(img,0,0,img.width,img.height,larg,bin,rot));
+      if(i===0) lido=data.text;
+      cep=cepDoTexto(data.text);
+      if(cep) etq=lerEtiqueta(data.text);
+    }
+    await w.setParameters({tessedit_pageseg_mode:'6'});
+    if(cep) buscar(cep,true,etq);
+    else{ tag.className='tag err'; tag.innerHTML=`<div class="cep">CEP não encontrado na foto</div><div class="end">Tire a foto mais perto, com o CEP bem nítido e reto, ou digite o CEP.</div>
+      <details style="margin-top:8px"><summary>Ver o que o leitor enxergou</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:200px;overflow:auto">${esc(lido.trim()||'(nada)')}</pre></details>`; beep(false); }
+  }catch(err){ tag.className='tag err'; tag.innerHTML=`<div class="cep">Não deu para ler</div><div class="end">${esc(err.message||err)}</div>`; }
+};
+renderHist();
+}
+</script>
+</body>
+</html>
